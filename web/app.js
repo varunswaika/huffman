@@ -7,6 +7,7 @@ import {
   PALETTE as P,
   setupCanvas,
 } from "https://varunswaika.github.io/varun-ui/shell/pixel.js";
+import { analyze } from "./analyze.js";
 
 const $ = (id) => document.getElementById(id);
 // One art pixel is this many CSS pixels, the shell's --px-u.
@@ -22,19 +23,6 @@ let model = { symbols: [], merges: [], bytes: 0 };
 let input = new Uint8Array();
 let step = 0;
 let timer = 0;
-
-/** Calls the Rust library and returns its JSON description of the code. */
-function analyze(bytes) {
-  const { memory, huff_alloc, huff_free, huff_analyze } = wasm;
-  const source = huff_alloc(bytes.length);
-  new Uint8Array(memory.buffer, source, bytes.length).set(bytes);
-  const result = huff_analyze(source, bytes.length);
-  huff_free(source, bytes.length);
-  const length = new DataView(memory.buffer).getUint32(result, true);
-  const json = new TextDecoder().decode(new Uint8Array(memory.buffer, result + 4, length));
-  huff_free(result, 4 + length);
-  return JSON.parse(json);
-}
 
 /** A short readable name for a byte value. */
 function label(byte) {
@@ -425,7 +413,7 @@ function go(to) {
 function refresh() {
   stop();
   input = encoder.encode($("text").value);
-  model = analyze(input);
+  model = analyze(wasm, input);
   drawStatic();
   // Open on the finished tree; Restart, Back, Play and Next replay how it was built.
   go(model.merges.length);
