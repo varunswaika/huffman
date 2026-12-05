@@ -1,4 +1,4 @@
-.PHONY: dev build check lint
+.PHONY: dev build test check lint
 
 # Serves the demo page at http://localhost:8000.
 dev:
@@ -9,6 +9,10 @@ build:
 	cargo build --release --workspace
 	cargo build --release -p huffman-wasm --target wasm32-unknown-unknown
 	cp target/wasm32-unknown-unknown/release/huffman_wasm.wasm web/huffman.wasm
+
+# The tests alone.
+test:
+	cargo test --workspace
 
 check:
 	cargo build --workspace
