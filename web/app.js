@@ -305,26 +305,23 @@ function drawStatus() {
     text =
       "Only one distinct symbol, so there is nothing to merge. It still gets a one-bit code, so that every symbol costs a bit.";
   else if (step === 0)
-    text = `Nothing has run yet. Each of the ${model.symbols.length} different characters in the text is a leaf with its count above it, placed at the height it will have in the finished tree. Press Play or Step forward to join the two rarest.`;
+    text = `Before any join: each of the ${model.symbols.length} different characters is a leaf with its count above it, at the height it will have in the finished tree.`;
   else {
     const { a, b, weight } = model.merges[step - 1];
-    text = `Join ${step} of ${total}: the two rarest left are ${nodeName(a)} and ${nodeName(b)}, so they are joined on a new knot holding their total, ${weight}.`;
+    text = `Join ${step} of ${total}: the two rarest left are ${nodeName(a)} and ${nodeName(b)}, so they are joined on a new knot holding ${weight}.`;
     if (step === total)
       text +=
-        " One tree is left, so it is finished. Each character's code length is how many levels up from the trunk it sits.";
+        " One tree is left, so it is finished: each code has one bit per level up from the trunk.";
   }
   $("status").textContent = text;
   for (const [id, off] of [
+    ["restart", step === 0],
     ["back", step === 0],
     ["step", step === total],
     ["play", total === 0],
   ]) {
     $(id).setAttribute("aria-disabled", String(off));
   }
-  const done = total > 0 && step === total;
-  for (const node of document.querySelectorAll(".when-done")) node.hidden = !done && total > 0;
-  for (const node of document.querySelectorAll(".until-done")) node.hidden = done || total === 0;
-  drawTotals(done || total === 0);
   [...$("merges").children].forEach((item, k) => {
     item.className = k < step ? "" : "pending";
     if (k === step - 1) item.setAttribute("aria-current", "step");
@@ -380,6 +377,7 @@ function drawStatic() {
         ? `Showing the first ${MAX_SHOWN} of ${bytes} symbols. Each group is one symbol: its code above, the symbol below.`
         : "Each group is one symbol: its code above, the symbol below. No code is the start of another, so no separators are needed.";
 
+  drawTotals();
   fill("more-totals", [
     ["Lower limit (entropy)", `${(model.entropy * bytes).toFixed(1)} bits`],
     ["As a file", `${model.containerBytes} bytes (${model.overheadBytes} are table and checksums)`],
@@ -401,17 +399,13 @@ function fill(id, figures) {
   );
 }
 
-/** The headline sizes. The coded size is only known once the tree is finished. */
-function drawTotals(done) {
+/** The headline sizes, plain and coded. */
+function drawTotals() {
   const { bytes } = model;
-  const waiting = "when the tree is finished";
   fill("totals", [
     ["Plain, 8 bits per character", `${bytes * 8} bits`],
-    ["Huffman coded", done ? `${model.payloadBits} bits` : waiting],
-    [
-      "Average code length",
-      done ? (bytes ? `${model.average.toFixed(2)} bits per character` : "none") : waiting,
-    ],
+    ["Huffman coded", `${model.payloadBits} bits`],
+    ["Average code length", bytes ? `${model.average.toFixed(2)} bits per character` : "none"],
   ]);
 }
 
@@ -433,8 +427,8 @@ function refresh() {
   input = encoder.encode($("text").value);
   model = analyze(input);
   drawStatic();
-  // Start before the first join: nothing is shown finished until it has been built.
-  go(0);
+  // Open on the finished tree; Restart, Back, Play and Next replay how it was built.
+  go(model.merges.length);
 }
 
 function play() {
@@ -446,14 +440,31 @@ function play() {
   timer = setInterval(() => go(step + 1), still ? 1600 : 900);
 }
 
+/** The legend's swatches, in the colours the tree is drawn in. */
+function drawLegend() {
+  const colours = {
+    leaf: [P.meadow, P.leaf],
+    knot: [P.wood2, P.wood6],
+    pair: [P.measured, P.sunflowerDeep],
+    made: [P.open, P.inkDeep],
+  };
+  for (const node of document.querySelectorAll("[data-swatch]")) {
+    const [fill, edge] = colours[node.dataset.swatch];
+    node.style.background = fill;
+    node.style.boxShadow = `inset 0 0 0 ${UNIT}px ${edge}`;
+  }
+}
+
 async function main() {
   const { instance } = await WebAssembly.instantiateStreaming(fetch("huffman.wasm"));
   wasm = instance.exports;
+  drawLegend();
   $("text").addEventListener("input", refresh);
   const jump = (to) => {
     stop();
     go(to);
   };
+  $("restart").addEventListener("click", () => jump(0));
   $("back").addEventListener("click", () => jump(step - 1));
   $("step").addEventListener("click", () => jump(step + 1));
   $("play").addEventListener("click", play);

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Huffman coding, step by step</title>
-    <meta name="description" content="Type text and watch a Huffman tree being built, then see the bits." />
+    <meta name="description" content="Build a Huffman tree for any text and see its codes and bits." />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#fffbf0" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M3 2h4v3H3zM9 2h4v3H9z' fill='%236f9e3a'/%3E%3Cpath d='M5 5h1v3h4V5h1v4H8v5H7V9H5z' fill='%23a8703f'/%3E%3Cpath d='M2 14h12v1H2z' fill='%238fc25a'/%3E%3C/svg%3E" />
@@ -22,17 +22,17 @@
     </header>
     <main id="main">
       <p class="lede">
-        Huffman coding swaps each character for a string of 0s and 1s, shorter for common characters, using a tree
-        built by joining the two rarest again and again. Press Play to watch the tree being built for the example
-        text, or Step forward to join one pair at a time.
+        Huffman coding gives each character a code of 0s and 1s, short for common characters, from a tree built by
+        joining the two rarest again and again.
       </p>
 
       <section class="panel" aria-labelledby="h-tree">
-        <h2 id="h-tree">Building the tree</h2>
+        <h2 id="h-tree">The tree</h2>
         <div class="row controls">
-          <button id="play" type="button" class="primary">Play</button>
-          <button id="step" type="button">Step forward</button>
-          <button id="back" type="button">Step back</button>
+          <button id="restart" type="button" class="px-key pk-btn pk-btn-secondary">Restart</button>
+          <button id="back" type="button" class="px-key pk-btn pk-btn-secondary">Back</button>
+          <button id="play" type="button" class="px-key pk-btn">Play</button>
+          <button id="step" type="button" class="px-key pk-btn pk-btn-secondary">Next</button>
           <label class="field" for="position">
             <span id="position-label">Joins done: 0 of 0</span>
             <input id="position" type="range" min="0" max="0" value="0" step="1" />
@@ -45,19 +45,18 @@
           </div>
         </div>
         <ul class="legend">
-          <li><span class="swatch leaf"></span>a character, a leaf with its count above it</li>
-          <li><span class="swatch knot"></span>a join, a knot holding the two counts added together</li>
-          <li><span class="swatch" style="color: var(--canvas-compare)"></span>the two rarest, being joined now</li>
-          <li><span class="swatch" style="color: var(--canvas-accent)"></span>the join they form</li>
+          <li><span class="swatch" data-swatch="leaf"></span>a character, with its count above</li>
+          <li><span class="swatch" data-swatch="knot"></span>a join, holding the two counts added</li>
+          <li><span class="swatch" data-swatch="pair"></span>the two rarest, being joined now</li>
+          <li><span class="swatch" data-swatch="made"></span>the join they form</li>
         </ul>
         <p id="status" class="status" aria-live="polite"></p>
       </section>
 
       <section class="panel" aria-labelledby="h-text">
-        <h2 id="h-text">Text</h2>
+        <h2 id="h-text">Use your own text</h2>
         <label class="field" for="text">
-          Text to encode (change it to build a new tree; each character is one symbol, and a letter with an accent
-          counts as two)
+          Each character is one symbol; a letter with an accent counts as two.
           <textarea id="text" rows="2" spellcheck="false" autocomplete="off">she sells sea shells by the sea shore</textarea>
         </label>
         <dl class="totals" id="totals" aria-live="polite"></dl>
@@ -65,10 +64,7 @@
 
       <section class="panel" aria-labelledby="h-table">
         <h2 id="h-table">Code table</h2>
-        <p class="note until-done">
-          The codes appear here once the tree is finished. Press Play, or drag "Joins done" to the end.
-        </p>
-        <div class="when-done">
+        <div class="scroll-x">
           <table>
             <thead>
               <tr>
@@ -80,26 +76,22 @@
             </thead>
             <tbody id="table"></tbody>
           </table>
-          <p class="note">A character higher in the tree gets a longer code: its code has one bit per level.</p>
         </div>
+        <p class="note">A character higher in the tree gets a longer code: one bit per level.</p>
       </section>
 
       <section class="panel" aria-labelledby="h-bits">
         <h2 id="h-bits">The text as bits</h2>
-        <p class="note until-done">The coded text appears here once the tree is finished.</p>
-        <div class="when-done">
-          <ol id="bits" class="bits"></ol>
-          <p id="bits-note" class="note"></p>
-        </div>
+        <ol id="bits" class="bits"></ol>
+        <p id="bits-note" class="note"></p>
       </section>
 
       <details class="panel">
-        <summary>More figures: the lower limit and the size as a file</summary>
+        <summary>The lower limit and the size as a file</summary>
         <dl class="totals" id="more-totals"></dl>
         <p class="note">
-          The lower limit (the entropy) is the fewest bits any code that handles one character at a time could use
-          for this text. The file adds a table of code lengths and checksums so the text can be decoded and
-          checked.
+          The lower limit (the entropy) is the fewest bits any one-character-at-a-time code could use for this text.
+          The file adds a table of code lengths and checksums so it can be decoded and checked.
         </p>
       </details>
 
@@ -117,9 +109,6 @@
         <ol id="merges" class="merges"></ol>
       </details>
     </main>
-    <footer class="site-footer">
-      Computed by the same Rust code as the command line tool, compiled to WebAssembly. Nothing leaves this page.
-    </footer>
     <script type="module" src="app.js"></script>
   </body>
 </html>

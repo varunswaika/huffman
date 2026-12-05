@@ -29,9 +29,13 @@ textarea {
   font-size: var(--text-lg);
 }
 
-.controls button {
-  flex: 0 0 auto;
-  min-width: 4.5rem;
+/* Four keys fit one line on a phone. */
+.controls {
+  gap: var(--space-2);
+}
+
+.controls .px-key {
+  padding-inline: var(--space-2);
 }
 
 .controls .field {
@@ -90,17 +94,6 @@ textarea {
   white-space: nowrap;
 }
 
-/* Scene colours from pixel.js: meadow, leaf, wood 2 and wood 6. */
-.swatch.leaf {
-  background: var(--px-meadow);
-  border: 3px solid var(--px-meadow-deep);
-}
-
-.swatch.knot {
-  background: #e0b07a;
-  border: 3px solid #5e3e24;
-}
-
 .controls {
   margin-top: var(--space-3);
 }
@@ -111,6 +104,7 @@ details {
 
 summary {
   cursor: pointer;
+  font-family: var(--site-font-pixel);
 }
 
 details > :not(summary) {
@@ -158,7 +152,7 @@ th {
   padding: 0;
   list-style: none;
   flex-wrap: wrap;
-  gap: var(--space-1) 2px;
+  gap: var(--space-1) var(--px-u);
   font-variant-numeric: lining-nums tabular-nums;
   font-size: var(--text-sm);
 }
@@ -166,7 +160,7 @@ th {
 .bits li {
   display: inline-grid;
   justify-items: center;
-  padding: 2px 4px;
+  padding: var(--px-u) var(--space-1);
 }
 
 /* Every other character's bits on the code background, so the groups can be told apart. */
